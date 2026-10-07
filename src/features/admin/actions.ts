@@ -105,11 +105,16 @@ export async function saveSettings(_prev: unknown, formData: FormData): Promise<
   const entries: [string, string][] = [
     ["contactEmail", String(formData.get("contactEmail") ?? "").trim()],
     ["contactPhone", String(formData.get("contactPhone") ?? "").trim()],
+    ["legalForm", String(formData.get("legalForm") ?? "").trim()],
+    ["legalAddress", String(formData.get("legalAddress") ?? "").trim()],
+    ["legalRepresentative", String(formData.get("legalRepresentative") ?? "").trim()],
   ];
   for (const [key, value] of entries) {
     await db.siteSetting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
   revalidatePath("/[locale]/contact", "page");
+  revalidatePath("/[locale]/confidentialite", "page");
+  revalidatePath("/[locale]/mentions-legales", "page");
   revalidatePath("/admin/parametres");
   return { status: "success" };
 }

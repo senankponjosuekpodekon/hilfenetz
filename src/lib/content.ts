@@ -1,14 +1,25 @@
 import { db } from "./db";
 import { FAQ_ITEMS } from "./faq-data";
 
-export async function getSiteSettings(): Promise<{ contactEmail: string; contactPhone: string }> {
+export type SiteSettings = {
+  contactEmail: string;
+  contactPhone: string;
+  legalForm: string;
+  legalAddress: string;
+  legalRepresentative: string;
+};
+
+export async function getSiteSettings(): Promise<SiteSettings> {
   const rows = await db.siteSetting.findMany({
-    where: { key: { in: ["contactEmail", "contactPhone"] } },
+    where: { key: { in: ["contactEmail", "contactPhone", "legalForm", "legalAddress", "legalRepresentative"] } },
   });
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
     contactEmail: map.contactEmail || "kontakt@hilfenetz.com",
     contactPhone: map.contactPhone || "",
+    legalForm: map.legalForm || "",
+    legalAddress: map.legalAddress || "",
+    legalRepresentative: map.legalRepresentative || "",
   };
 }
 

@@ -1,21 +1,44 @@
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
-import { getSiteSettings } from "@/lib/content";
+import { getSiteSettings, type SiteSettings } from "@/lib/content";
 
 type LegalSection = { title: string; body?: string[]; items?: string[] };
 
+function applySettingsToBody(body: string[], settings: SiteSettings): string[] {
+  return body.map((paragraph) => {
+    const replaced = paragraph
+      .replaceAll("__LEGAL_FORM__", settings.legalForm || "")
+      .replaceAll("__LEGAL_ADDRESS__", settings.legalAddress || "")
+      .replaceAll("__LEGAL_REPRESENTATIVE__", settings.legalRepresentative || "")
+      .replaceAll("__EMAIL__", settings.contactEmail || "");
+    return replaced
+      .split("\n")
+      .filter((line) => line.trim() !== "")
+      .join("\n");
+  });
+}
+
 export async function LegalPage({ namespace }: { namespace: "conditions" | "privacy" | "imprint" }) {
   const t = await getTranslations("legal");
-  const sections = t.raw(`${namespace}.sections`) as LegalSection[];
+  const rawSections = t.raw(`${namespace}.sections`) as LegalSection[];
+  const settings = await getSiteSettings();
+
+  const sections = rawSections.map((section) => ({ ...section }));
 
   if (namespace === "imprint") {
-    const settings = await getSiteSettings();
     const contact = sections[1];
     if (contact) {
       contact.body = [
         `E-mail : ${settings.contactEmail}`,
         ...(settings.contactPhone ? [`${t("imprint.phoneLabel")} : ${settings.contactPhone}`] : []),
       ];
+    }
+  }
+
+  if (namespace === "privacy") {
+    const responsible = sections[0];
+    if (responsible?.body) {
+      responsible.body = applySettingsToBody(responsible.body, settings);
     }
   }
 

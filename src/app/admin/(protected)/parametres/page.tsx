@@ -10,10 +10,10 @@ export default async function AdminSettingsPage() {
     <div className="max-w-xl">
       <h1 className="text-2xl font-semibold text-navy">Paramètres</h1>
       <p className="mt-2 text-sm text-muted">
-        Informations affichées publiquement sur la page Contact.
+        Informations affichées publiquement sur les pages Contact, Mentions légales et Confidentialité.
       </p>
       <div className="mt-6 rounded-2xl border border-border bg-surface p-6">
-        <SettingsForm contactEmail={settings.contactEmail} contactPhone={settings.contactPhone} />
+        <SettingsForm {...settings} />
       </div>
     </div>
   );

@@ -4,14 +4,15 @@ import { useActionState } from "react";
 import { saveSettings } from "@/features/admin/actions";
 import { Field, Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import type { SiteSettings } from "@/lib/content";
 
 export function SettingsForm({
   contactEmail,
   contactPhone,
-}: {
-  contactEmail: string;
-  contactPhone: string;
-}) {
+  legalForm,
+  legalAddress,
+  legalRepresentative,
+}: SiteSettings) {
   const [state, action, pending] = useActionState(saveSettings, { status: "idle" });
 
   return (
@@ -21,6 +22,15 @@ export function SettingsForm({
       </Field>
       <Field label="Téléphone / WhatsApp" hint="Laissez vide pour afficher « À communiquer prochainement ».">
         <Input type="tel" name="contactPhone" defaultValue={contactPhone} />
+      </Field>
+      <Field label="Forme juridique" hint="Ex. : Einzelunternehmen, UG, GmbH, Verein…">
+        <Input name="legalForm" defaultValue={legalForm} />
+      </Field>
+      <Field label="Adresse juridique complète" hint="Adresse légale affichée dans les mentions légales et la confidentialité.">
+        <Input name="legalAddress" defaultValue={legalAddress} />
+      </Field>
+      <Field label="Représentant(e) légal(e)" hint="Prénom, nom et fonction.">
+        <Input name="legalRepresentative" defaultValue={legalRepresentative} />
       </Field>
       {state.status === "success" ? (
         <p className="rounded-xl border border-positive/30 bg-positive-soft px-4 py-3 text-sm text-positive">

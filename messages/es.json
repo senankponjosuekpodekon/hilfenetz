@@ -463,7 +463,7 @@
           "title": "1. Responsable del tratamiento",
           "body": [
             "El responsable del tratamiento de los datos recogidos en este sitio es:",
-            "HilfeNetz\n[forma jurídica]\n[dirección jurídica completa]\nCorreo electrónico: kontakt@hilfenetz.com\nRepresentante legal: [nombre, apellido, cargo]"
+            "HilfeNetz\n__LEGAL_FORM__\n__LEGAL_ADDRESS__\nCorreo electrónico: __EMAIL__\nRepresentante legal: __LEGAL_REPRESENTATIVE__"
           ]
         },
         {
