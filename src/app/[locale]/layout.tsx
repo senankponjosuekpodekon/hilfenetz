@@ -4,10 +4,27 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { localeAlternates } from "@/lib/seo";
+import Script from "next/script";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { GoogleAdsTag, CookieBanner } from "@/components/analytics";
+import { CookieBanner, ConsentUpdater } from "@/components/analytics";
 import { TrackPage } from "@/components/analytics/track-page";
+
+const GTAG_ID = "AW-18382054204";
+
+const GTAG_INIT = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  gtag('js', new Date());
+  gtag('config', '${GTAG_ID}');
+`;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -62,8 +79,15 @@ export default async function LocaleLayout({
           {children}
         </main>
         <Footer />
+        <Script id="gtag-init" strategy="beforeInteractive">
+          {GTAG_INIT}
+        </Script>
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`}
+          strategy="beforeInteractive"
+        />
         <TrackPage locale={locale} />
-        <GoogleAdsTag />
+        <ConsentUpdater />
         <CookieBanner
           labels={{
             title: t("cookieConsent.title"),

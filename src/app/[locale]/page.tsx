@@ -18,7 +18,6 @@ export const dynamic = "force-dynamic";
 async function Hero() {
   const t = await getTranslations("home.hero");
   const tc = await getTranslations("common");
-  const locale = await getLocale();
   const checks = t.raw("checks") as string[];
   const offers = (
     await db.donationOffer.findMany({

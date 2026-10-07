@@ -1,6 +1,5 @@
 import { BarChart3, MousePointerClick, Users } from "lucide-react";
 import { db } from "@/lib/db";
-import { Container } from "@/components/ui/container";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +11,7 @@ function startOfDay(daysAgo = 0) {
 }
 
 export default async function AdminStatsPage() {
-  const [total, today, last7, last30, topPages, topLocales, recent] = await Promise.all([
+  const [total, today, last7, _last30, topPages, topLocales, recent] = await Promise.all([
     db.analyticsEvent.count(),
     db.analyticsEvent.count({ where: { createdAt: { gte: startOfDay(0) } } }),
     db.analyticsEvent.count({ where: { createdAt: { gte: startOfDay(7) } } }),

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import Link from "next/link";import { LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { Logo } from "@/components/layout/logo";
 import { AdminNav } from "@/components/admin/admin-nav";

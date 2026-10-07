@@ -1,49 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Script from "next/script";
 
 const CONSENT_KEY = "hn_cookie_consent";
-const GTAG_ID = "AW-18382054204";
 
-function getConsent(): "granted" | "denied" | null {
+type ConsentValue = "granted" | "denied";
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+function getConsent(): ConsentValue | null {
   if (typeof window === "undefined") return null;
   const v = localStorage.getItem(CONSENT_KEY);
   if (v === "granted" || v === "denied") return v;
   return null;
 }
 
-export function GoogleAdsTag() {
-  const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
+function updateConsent(value: ConsentValue) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  window.gtag("consent", "update", {
+    ad_storage: value,
+    ad_user_data: value,
+    ad_personalization: value,
+    analytics_storage: value,
+  });
+}
 
+/**
+ * Client-side only: reads the existing consent choice and updates the
+ * gtag consent state. Also reacts to future consent changes from the banner.
+ */
+export function ConsentUpdater() {
   useEffect(() => {
-    setConsent(getConsent());
-    function onChange() {
-      setConsent(getConsent());
+    const consent = getConsent();
+    if (consent) updateConsent(consent);
+
+    function onChange(event: Event) {
+      const detail = (event as CustomEvent).detail as ConsentValue | undefined;
+      if (detail) updateConsent(detail);
     }
     window.addEventListener("cookieConsentChanged", onChange);
     return () => window.removeEventListener("cookieConsentChanged", onChange);
   }, []);
 
-  if (consent !== "granted") return null;
-
-  return (
-    <>
-      <Script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script id="gtag-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GTAG_ID}');
-        `}
-      </Script>
-    </>
-  );
+  return null;
 }
 
 export function CookieBanner({
@@ -56,16 +59,14 @@ export function CookieBanner({
     reject: string;
   };
 }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() =>
+    typeof window === "undefined" ? false : getConsent() === null
+  );
 
-  useEffect(() => {
-    if (getConsent() === null) setVisible(true);
-  }, []);
-
-  function setConsent(value: "granted" | "denied") {
+  function setConsent(value: ConsentValue) {
     localStorage.setItem(CONSENT_KEY, value);
     setVisible(false);
-    window.dispatchEvent(new CustomEvent("cookieConsentChanged"));
+    window.dispatchEvent(new CustomEvent("cookieConsentChanged", { detail: value }));
   }
 
   if (!visible) return null;

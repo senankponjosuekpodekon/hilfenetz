@@ -29,11 +29,11 @@ export function HeroOffersSlider({
   };
 }) {
   const [index, setIndex] = useState(0);
-  const [prefersReduced, setPrefersReduced] = useState(false);
-
-  useEffect(() => {
-    setPrefersReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
+  const [prefersReduced] = useState(() =>
+    typeof window === "undefined"
+      ? false
+      : window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   const next = useCallback(() => {
     setIndex((i) => (i + 1) % offers.length);
@@ -56,8 +56,6 @@ export function HeroOffersSlider({
       </div>
     );
   }
-
-  const offer = offers[index];
 
   return (
     <div className="relative mx-auto w-full min-w-0 max-w-md">
