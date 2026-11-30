@@ -12,6 +12,7 @@ export type FormState = {
   message?: string;
   reference?: string;
   errors?: Record<string, string[]>;
+  trackLead?: boolean;
 };
 
 export async function submitSupportRequest(_prev: FormState, formData: FormData): Promise<FormState> {

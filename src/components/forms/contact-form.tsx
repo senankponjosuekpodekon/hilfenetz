@@ -19,14 +19,26 @@ export function ContactForm() {
   const errors = state.errors ?? {};
 
   useEffect(() => {
-    if (state.status !== "success") return;
-    if (typeof window === "undefined" || !("gtag" in window) || typeof (window as Window & { gtag?: (...args: unknown[]) => void }).gtag !== "function") return;
-    (window as Window & { gtag: (...args: unknown[]) => void }).gtag("event", "conversion", {
-      send_to: CONVERSION_LABEL,
-      value: 1.0,
-      currency: "EUR",
-    });
-  }, [state.status]);
+    if (
+      state.status !== "success" ||
+      !state.trackLead ||
+      localStorage.getItem("hn_cookie_consent") !== "granted"
+    ) {
+      return;
+    }
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "conversion", {
+        send_to: CONVERSION_LABEL,
+        value: 1.0,
+        currency: "EUR",
+      });
+    }
+
+    (window as Window & {
+      fbq?: (event: string, eventName: string, params: { currency: string; value: number }) => void;
+    }).fbq?.("track", "Lead", { currency: "EUR", value: 1 });
+  }, [state.status, state.trackLead]);
 
   if (state.status === "success") {
     return (

@@ -9,6 +9,8 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { CookieBanner, ConsentUpdater } from "@/components/analytics";
 import { TrackPage } from "@/components/analytics/track-page";
+import MetaPixel from "@/components/MetaPixel";
+import { MetaPageView } from "@/components/meta-page-view";
 
 const GTAG_ID = "AW-18382054204";
 
@@ -87,6 +89,8 @@ export default async function LocaleLayout({
           strategy="beforeInteractive"
         />
         <TrackPage locale={locale} />
+        <MetaPixel />
+        <MetaPageView />
         <ConsentUpdater />
         <CookieBanner
           labels={{

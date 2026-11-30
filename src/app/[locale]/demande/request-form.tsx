@@ -8,21 +8,42 @@ import { z } from "zod";
 import { useTranslations, useLocale } from "next-intl";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { submitSupportRequest } from "@/features/requests/actions";
+import { Field, Input, Textarea } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+
 
 const LEAD_CONVERSION = "AW-18382054204/KH-dCIuqo5MdELzGn71E";
 
 function trackLeadConversion() {
-  if (typeof window === "undefined") return;
+  if (
+    typeof window === "undefined" ||
+    localStorage.getItem("hn_cookie_consent") !== "granted"
+  ) {
+    return;
+  }
+
   const w = window as Window & { gtag?: (...args: unknown[]) => void };
   if (typeof w.gtag !== "function") return;
+
   w.gtag("event", "conversion", {
     send_to: LEAD_CONVERSION,
     value: 1.0,
     currency: "EUR",
   });
 }
-import { Field, Input, Textarea } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+
+function trackMetaLead() {
+  if (
+    typeof window !== "undefined" &&
+    localStorage.getItem("hn_cookie_consent") === "granted"
+  ) {
+    (window as Window & { fbq?: (...args: unknown[]) => void }).fbq?.(
+      "track",
+      "Lead",
+      { currency: "EUR", value: 1 },
+    );
+  }
+}
 
 const STEP_FIELDS: string[][] = [
   ["firstName", "lastName", "email", "phone", "country"],
@@ -109,7 +130,9 @@ export function RequestForm({ offerId, offerTitle }: { offerId?: string; offerTi
         router.push(`/demande/confirmation?ref=${encodeURIComponent(result.reference)}`);
       } else {
         setServerError(result.message ?? t("serverError"));
-      }
+      };
+
+      trackMetaLead();
     });
   }
 
