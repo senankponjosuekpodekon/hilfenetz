@@ -4,7 +4,7 @@ import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
-const PIXEL_ID = '1705736611272889'
+const PIXEL_ID = '2213365296722743'
 type MetaPixelWindow = Window & { fbq?: (...args: unknown[]) => void }
 
 export default function MetaPixel() {
